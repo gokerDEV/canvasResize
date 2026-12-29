@@ -61,6 +61,8 @@ export interface CanvasResizeOptions {
   background?: string;
   /** Canvas 2D downscaling interpolation quality (`'low'`, `'medium'`, `'high'`). Defaults to `'high'`. */
   smoothingQuality?: ImageSmoothingQuality;
+  /** Use progressive 0.5× step-down passes when downscaling more than 2× to prevent aliasing. Defaults to `true`. */
+  stepDown?: boolean;
   /** Custom output filename for the returned `File` instance. */
   fileName?: string;
 }

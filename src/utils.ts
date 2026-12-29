@@ -161,11 +161,23 @@ export function formatBytes(bytes: number): string {
 /**
  * Converts a base64 `data:` URL into a `Blob`.
  * Modernized replacement for the 2012 `canvasResize('dataURLtoBlob', data)` helper.
+ * Throws if the input is not a valid non-empty base64 `data:` URL.
  */
 export function dataUrlToBlob(dataUrl: string): Blob {
-  const [header = '', payload = ''] = dataUrl.split(',');
-  const mimeMatch = /data:([^;]+)/.exec(header);
-  const mime = mimeMatch?.[1] ?? 'application/octet-stream';
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:') || !dataUrl.includes(',')) {
+    throw new Error('Invalid data URL: expected a "data:<mime>;base64,<data>" string.');
+  }
+  const commaIdx = dataUrl.indexOf(',');
+  const header = dataUrl.slice(0, commaIdx);
+  const payload = dataUrl.slice(commaIdx + 1).trim();
+  const mimeMatch = /^data:([^;,]+)/i.exec(header);
+  const mime = mimeMatch?.[1]?.trim();
+  if (!mime) {
+    throw new Error('Invalid data URL: missing MIME type.');
+  }
+  if (!payload) {
+    throw new Error('Invalid data URL: empty payload.');
+  }
   const binary = atob(payload);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) {

@@ -181,10 +181,41 @@ export async function canvasResize(
   const decoded = await decodeImage(source);
 
   try {
+    if (decoded.width <= 0 || decoded.height <= 0) {
+      throw new Error('Decoded image has invalid zero dimensions.');
+    }
+
     const rotation = normalizeRotation(options.rotate);
     const quality = normalizeQuality(options.quality);
     const targetFormat = resolveOutputFormat(options.format, decoded.sourceType);
     const dims = computeTargetDimensions(decoded.width, decoded.height, options);
+    const smoothingQuality: ImageSmoothingQuality = options.smoothingQuality ?? 'high';
+    const rotated = rotation === 90 || rotation === 270;
+    const orientedDrawW = rotated ? dims.drawHeight : dims.drawWidth;
+    const orientedDrawH = rotated ? dims.drawWidth : dims.drawHeight;
+
+    // Progressive 0.5x step-down resampling prevents aliasing/moire on >2x downscales (#2, #18)
+    let sourceDrawable: CanvasImageSource = decoded.drawable;
+    let curW = decoded.width;
+    let curH = decoded.height;
+    if (options.stepDown !== false && curW > orientedDrawW * 2 && curH > orientedDrawH * 2) {
+      while (curW * 0.5 > orientedDrawW && curH * 0.5 > orientedDrawH) {
+        const nextW = Math.max(orientedDrawW, Math.round(curW * 0.5));
+        const nextH = Math.max(orientedDrawH, Math.round(curH * 0.5));
+        const stepCanvas = createCanvas(nextW, nextH);
+        const stepCtx = stepCanvas.getContext('2d') as
+          | CanvasRenderingContext2D
+          | OffscreenCanvasRenderingContext2D
+          | null;
+        if (!stepCtx) break;
+        stepCtx.imageSmoothingEnabled = true;
+        stepCtx.imageSmoothingQuality = smoothingQuality;
+        stepCtx.drawImage(sourceDrawable, 0, 0, nextW, nextH);
+        sourceDrawable = stepCanvas;
+        curW = nextW;
+        curH = nextH;
+      }
+    }
 
     const canvas = createCanvas(dims.canvasWidth, dims.canvasHeight);
     const ctx = canvas.getContext('2d') as
@@ -202,7 +233,7 @@ export async function canvasResize(
     }
 
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = options.smoothingQuality ?? 'high';
+    ctx.imageSmoothingQuality = smoothingQuality;
 
     ctx.save();
     ctx.translate(dims.canvasWidth / 2, dims.canvasHeight / 2);
@@ -213,11 +244,8 @@ export async function canvasResize(
       ctx.scale(options.flipX ? -1 : 1, options.flipY ? -1 : 1);
     }
 
-    const rotated = rotation === 90 || rotation === 270;
-    const orientedDrawW = rotated ? dims.drawHeight : dims.drawWidth;
-    const orientedDrawH = rotated ? dims.drawWidth : dims.drawHeight;
     ctx.drawImage(
-      decoded.drawable,
+      sourceDrawable,
       -orientedDrawW / 2,
       -orientedDrawH / 2,
       orientedDrawW,

@@ -58,9 +58,9 @@ console.log(result.width, result.height, result.savedPercent);
 
 | Artifact | Raw (Minified) | Gzip | Brotli |
 | :--- | :---: | :---: | :---: |
-| `dist/canvasresize.js` (Core ESM) | **6.07 KB** | **2.53 KB** | **2.23 KB** |
-| `dist/canvasresize.iife.js` (Script tag) | **6.64 KB** | **2.81 KB** | **2.49 KB** |
-| `dist/element.js` (`<canvas-resize>` Web Component) | **16.01 KB** | **5.53 KB** | **4.80 KB** |
+| `dist/canvasresize.js` (Core ESM) | **6.70 KB** | **2.80 KB** | **2.47 KB** |
+| `dist/canvasresize.iife.js` (Script tag) | **7.27 KB** | **3.08 KB** | **2.73 KB** |
+| `dist/element.js` (`<canvas-resize>` Web Component) | **16.37 KB** | **5.70 KB** | **4.92 KB** |
 
 > **2012 vs 2026 note:** The original 2012 release required `canvasResize.js` (13.4 KB) + `exif.js` (23.3 KB) + `binaryajax.js` (9.8 KB) = 46.5 KB raw plus jQuery 1.7.2 (94.8 KB). v2.0 relies on native browser EXIF orientation (`createImageBitmap`) and `OffscreenCanvas` with zero runtime dependencies.
 
