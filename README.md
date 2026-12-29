@@ -1,58 +1,93 @@
-canvasResize
-=============
+<a href="https://goker.dev">
+  <img align="right" src="https://raw.githubusercontent.com/gokerDEV/canvasResize/master/assets/logo-animation.svg" width="44" alt="goker" />
+</a>
 
-**canvasResize** is a plug-in for client side image resizing. It's compatible with **iOS6**. 
+[![License: MIT](https://img.shields.io/badge/license-MIT-111113.svg)](./LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-111113.svg)](#)
+[![Registry: ui.goker.dev](https://img.shields.io/badge/registry-ui.goker.dev-111113.svg)](https://ui.goker.dev)
+[![Series: The Return of the Living Dead](https://img.shields.io/badge/series-living%20dead-111113.svg)](https://goker.me/the-return-of-the-living-dead)
 
-It can work both with **jQuery** and **Zepto**
+# canvasResize
 
-I fixed iOS6 Safari's image file rendering issue for large size image (over mega-pixel) using few functions from 
-[**ios-imagefile-megapixel**](https://github.com/stomita/ios-imagefile-megapixel)
-And fixed *orientation* issue by using 
-[**exif-js**](https://github.com/jseidelin/exif-js)
- 
-You can change image size and quality with plugin [**options**](#options) easily.
+Zero-dependency client-side image resize, crop, rotate, and format conversion powered by modern `OffscreenCanvas`, `createImageBitmap`, and Canvas 2D — plus `<canvas-resize>` Web Component and copy-paste React components for **coss ui**, **shadcn/ui**, and **React Spectrum 2**, resurrected from a 2012 jQuery/iOS6 plugin.
 
-### Tested on: 
- *  Chromium (24.0.1312.56)
- *  Google Chrome (25.0.1364.68 beta)
- *  Opera (12.14)
- *  IOS 6.1.2
+**[Live Demo & Copy-Paste Docs →](https://gokerdev.github.io/canvasResize/)**
 
-You can check it on [gokercebeci.com/dev/canvasresize](http://gokercebeci.com/dev/canvasresize).
+---
 
-Usage
------
+## 4 Ecosystems, One Clean Philosophy
 
-    $('input[name=photo]').change(function(e) {
-        var file = e.target.files[0];
-        canvasResize(file, {
-            width: 300,
-            height: 0,
-            crop: false,
-            quality: 80,
-            //rotate: 90,
-            callback: function(data, width, height) {
-                $(img).attr('src', data);
-            }
-        });
-    });
+| Ecosystem | Format | Install / Copy-Paste |
+| :--- | :--- | :--- |
+| **Native JS / HTML** (`index.html`) | ESM API + `<canvas-resize>` Web Component | `bun add canvasresize` or `bunx jsr add @goker/canvasresize` |
+| **coss ui** (`coss.html`) | Base UI + Tailwind CSS (2 files) | `bunx shadcn@latest add https://ui.goker.dev/r/coss/canvas-resize.json` |
+| **shadcn/ui** (`shadcn.html`) | Base UI + Tailwind CSS (2 files) | `bunx shadcn@latest add https://ui.goker.dev/r/shadcn/canvas-resize.json` |
+| **React Spectrum 2** (`spectrum.html`) | `@react-spectrum/s2` (2 files) | Copy `registry/shared/use-canvas-resize.ts` + `registry/spectrum/canvas-resize.tsx` |
 
-Options
--------
+---
 
-    width    : 300,     // Image width.
-    height   : 0,       // Image height, default 0 (flexible).
-    crop     : false,   // default false.
-    quality  : 80,      // Image quality default 80.
-    rotate   : 90,      // Image rotation default 0
-    callback : function(){},
+## Quick Start
 
-License
--------
-It is under [MIT License](https://github.com/gokercebeci/canvasResize/blob/master/LICENCE.md "MIT License") 
-and It requires **binaryajax.js** and **exif.js** (or **jQuery EXIF**)
-to work which is also under the [MPL License](http://www.nihilogic.dk/licenses/mpl-license.txt)
+```ts
+import { canvasResize } from 'canvasresize';
 
-Developer
----------
-[goker](http://gokercebeci.com/ "goker")
+const result = await canvasResize(file, {
+  width: 1200,
+  height: 0,
+  crop: false,
+  quality: 0.82,
+  rotate: 0,
+  format: 'image/webp',
+});
+
+console.log(result.width, result.height, result.savedPercent);
+// Upload result.file or display result.dataUrl
+```
+
+### Native `<canvas-resize>` Web Component
+
+```html
+<script type="module" src="https://unpkg.com/canvasresize/dist/element.js"></script>
+
+<canvas-resize width="800" quality="82" format="image/webp" skin="modern"></canvas-resize>
+```
+
+---
+
+## Bundle Size (Transparent Numbers)
+
+| Artifact | Raw (Minified) | Gzip | Brotli |
+| :--- | :---: | :---: | :---: |
+| `dist/canvasresize.js` (Core ESM) | **6.07 KB** | **2.53 KB** | **2.23 KB** |
+| `dist/canvasresize.iife.js` (Script tag) | **6.64 KB** | **2.81 KB** | **2.49 KB** |
+| `dist/element.js` (`<canvas-resize>` Web Component) | **16.01 KB** | **5.53 KB** | **4.80 KB** |
+
+> **2012 vs 2026 note:** The original 2012 release required `canvasResize.js` (13.4 KB) + `exif.js` (23.3 KB) + `binaryajax.js` (9.8 KB) = 46.5 KB raw plus jQuery 1.7.2 (94.8 KB). v2.0 relies on native browser EXIF orientation (`createImageBitmap`) and `OffscreenCanvas` with zero runtime dependencies.
+
+---
+
+## Development (Powered by Bun)
+
+```bash
+bun install
+bun run dev        # Serves all 4 HTML pages + /r/*.json locally
+bun run verify     # CSS + registry + typecheck + bun test + build + size report
+bun run build:demo # Builds all 4 pages + static registry into dist-demo/
+```
+
+## Legacy 2012 Archive
+
+The original 2012–2013 jQuery / Zepto / iOS6 megapixel implementation (`v1.2.0`) is preserved intact in the [`legacy-2012`](https://github.com/gokerDEV/canvasResize/tree/legacy-2012) branch and [`v1.2.0-legacy`](https://github.com/gokerDEV/canvasResize/releases/tag/v1.2.0-legacy) git tag.
+
+---
+
+This is part of my ["The Return of the Living Dead"](https://goker.me/the-return-of-the-living-dead) project — returning 10+ year-old projects back to life with vibecoding (Gemini).
+
+If you love free and open source software, [support me on GitHub](https://github.com/sponsors/gokerDEV).
+
+---
+<p>
+  <a href="https://goker.dev">
+    <img src="https://raw.githubusercontent.com/gokerDEV/canvasResize/master/assets/logo.svg" height="28" alt="goker" align="right" />
+  </a>
+</p>

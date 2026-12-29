@@ -1,0 +1,212 @@
+:host {
+  display: block;
+  font-family: var(--cr-font, ui-sans-serif, system-ui, -apple-system, sans-serif);
+  color: var(--cr-fg, #111113);
+  --_bg: var(--cr-bg, #ffffff);
+  --_surface: var(--cr-surface, #f7f7f8);
+  --_border: var(--cr-border, #e5e5e7);
+  --_border-strong: var(--cr-border-strong, #d4d4d8);
+  --_fg: var(--cr-fg, #111113);
+  --_muted: var(--cr-muted, #6e6e77);
+  --_accent: var(--cr-accent, #111113);
+  --_accent-fg: var(--cr-accent-fg, #ffffff);
+  --_radius: var(--cr-radius, 12px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.shell {
+  background: var(--_bg);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  overflow: hidden;
+}
+
+.dropzone {
+  position: relative;
+  min-block-size: 260px;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--_surface);
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.dropzone.is-dragover {
+  outline: 2px dashed var(--_accent);
+  outline-offset: -6px;
+}
+
+.preview-img {
+  max-inline-size: 100%;
+  max-block-size: 320px;
+  border-radius: 8px;
+  display: block;
+  object-fit: contain;
+  background: repeating-conic-gradient(rgba(128, 128, 128, 0.12) 0% 25%, transparent 0% 50%) 50% / 14px 14px;
+}
+
+.empty {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--_muted);
+  font-size: 13.5px;
+}
+
+.empty strong {
+  color: var(--_fg);
+  font-weight: 500;
+}
+
+.file-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-block-start: 1px solid var(--_border);
+  font-family: var(--cr-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--_muted);
+}
+
+.stat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  padding: 2px 9px;
+  border-radius: 9999px;
+  border: 1px solid var(--_border);
+  background: var(--_surface);
+  color: var(--_fg);
+}
+
+.pill.is-good {
+  background: var(--_accent);
+  color: var(--_accent-fg);
+  border-color: var(--_accent);
+}
+
+.controls {
+  padding: 14px;
+  border-block-start: 1px solid var(--_border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-family: var(--cr-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  color: var(--_muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+.field input[type='number'],
+.field select {
+  block-size: 32px;
+  padding-inline: 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--_border);
+  background: var(--_surface);
+  color: var(--_fg);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.field input[type='range'] {
+  inline-size: 100%;
+  accent-color: var(--_accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-block-start: 1px solid var(--_border);
+}
+
+.action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 30px;
+  padding-inline: 13px;
+  border-radius: 9999px;
+  border: 1px solid var(--_border);
+  background: var(--_surface);
+  color: var(--_fg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--_border-strong);
+}
+
+.btn.is-active,
+.btn.is-primary {
+  background: var(--_accent);
+  color: var(--_accent-fg);
+  border-color: var(--_accent);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.error {
+  padding: 8px 14px;
+  border-block-start: 1px solid var(--_border);
+  color: #dc2626;
+  font-size: 12px;
+}
+
+:host([skin='minimal']) .controls {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 10px 14px;
+}
+
+:host([skin='minimal']) .field-crop,
+:host([skin='minimal']) .btn-rotate {
+  display: none;
+}

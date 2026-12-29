@@ -1,0 +1,68 @@
+{
+  "name": "canvasresize",
+  "version": "2.0.0",
+  "description": "Zero-dependency client-side image resize, crop, rotate, and format conversion powered by Canvas / OffscreenCanvas + <canvas-resize> Web Component and copy-paste React components for coss ui, shadcn/ui, and React Spectrum 2.",
+  "type": "module",
+  "license": "MIT",
+  "author": "goker <https://github.com/gokerDEV>",
+  "homepage": "https://ui.goker.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gokerDEV/canvasResize.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gokerDEV/canvasResize/issues"
+  },
+  "keywords": [
+    "image-resize",
+    "canvas",
+    "offscreencanvas",
+    "image-compression",
+    "webp",
+    "avif",
+    "web-component",
+    "coss-ui",
+    "shadcn",
+    "react-spectrum",
+    "zero-dependency",
+    "canvasresize"
+  ],
+  "main": "./dist/canvasresize.iife.js",
+  "module": "./dist/canvasresize.js",
+  "unpkg": "./dist/canvasresize.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/canvasresize.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js"
+    }
+  },
+  "files": [
+    "dist",
+    "r",
+    "registry",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "bun scripts/build-css.ts && bun scripts/build-registry.ts && bun scripts/dev.ts",
+    "typecheck": "bun scripts/build-css.ts && bunx tsc --noEmit",
+    "test": "bun scripts/build-css.ts && bun test",
+    "build": "bun scripts/build.ts && bunx tsc -p tsconfig.build.json",
+    "build:css": "bun scripts/build-css.ts",
+    "build:registry": "bun scripts/build-registry.ts",
+    "build:demo": "rm -rf dist-demo && bun scripts/build-css.ts && bun build index.html coss.html shadcn.html spectrum.html --outdir dist-demo --minify && bun scripts/build-registry.ts",
+    "size": "bun scripts/check-size.ts",
+    "verify": "bun run build:css && bun run build:registry && bun run typecheck && bun test && bun run build && bun run size",
+    "prepublishOnly": "bun run verify"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^16.0.0",
+    "@types/bun": "^1.2.0",
+    "typescript": "^5.7.0"
+  }
+}

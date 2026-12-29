@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>canvasResize for coss ui — Copy-Paste Image Resizer</title>
+    <meta
+      name="description"
+      content="Copy-paste React image resize & compression component for coss ui (Base UI + Tailwind CSS). 2 files, zero extra image libraries."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.cdnfonts.com/css/paper-mono" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="./site/favicon.svg" />
+    <link rel="icon" type="image/png" href="./site/favicon.png" />
+    <link rel="stylesheet" href="./site/base.css" />
+  </head>
+  <body data-eco="coss">
+    <header class="site-header">
+      <div class="frame-band">
+        <div class="frame-inner has-dots header-bar">
+          <div class="brand-group">
+            <a class="brand-root" href="https://ui.goker.dev" target="_blank" rel="noreferrer">ui.goker.dev</a>
+            <span class="brand-sep">/</span>
+            <a class="brand-project" href="./index.html">canvasResize</a>
+          </div>
+          <div class="header-actions">
+            <a class="nav-link" href="https://github.com/gokerDEV/canvasResize" target="_blank" rel="noreferrer">
+              GitHub <span class="nav-hint">(live)</span>
+            </a>
+            <a
+              class="nav-link"
+              href="https://github.com/gokerDEV/canvasResize/tree/legacy-2012"
+              target="_blank"
+              rel="noreferrer"
+            >
+              2012 <span class="nav-hint">(dead)</span>
+            </a>
+            <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle theme"></button>
+          </div>
+        </div>
+      </div>
+      <div class="frame-band">
+        <div class="frame-inner has-dots">
+          <nav class="subnav" aria-label="Choose UI ecosystem">
+            <a class="eco-link" href="./index.html">Native</a>
+            <a class="eco-link" href="./coss.html" aria-current="page">coss ui</a>
+            <a class="eco-link" href="./shadcn.html">shadcn/ui</a>
+            <a class="eco-link" href="./spectrum.html">React Spectrum</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <div class="frame-band main-wrap">
+      <main class="frame-inner has-dots page">
+        <section class="intro">
+          <div class="eyebrow">
+            <span class="tag">coss ui</span>
+            <span>Base UI + Tailwind CSS</span>
+            <span>2 files · 0 image dependencies</span>
+          </div>
+          <h1>canvasResize for coss ui</h1>
+          <p class="lead">
+            Copy-paste client-side image resize, crop, rotate, and format converter built with coss ui
+            <code>Button</code>, <code>Slider</code>, and native Canvas APIs.
+          </p>
+        </section>
+
+        <section class="showcase" aria-label="Interactive preview">
+          <div class="stage-frame">
+            <canvas-resize id="preview-resizer" width="800" quality="82" format="image/webp"></canvas-resize>
+          </div>
+          <aside class="side-col" aria-label="Sample images and themes">
+            <div class="side-section">
+              <span class="side-label">Samples</span>
+              <div class="sample-list" role="group" aria-label="Select sample image">
+                <button type="button" class="sample-btn is-active" data-sample="landscape"><span>Landscape</span><span class="sample-meta">1920×1080</span></button>
+                <button type="button" class="sample-btn" data-sample="portrait"><span>Portrait</span><span class="sample-meta">1200×1600</span></button>
+                <button type="button" class="sample-btn" data-sample="square"><span>Square</span><span class="sample-meta">1400×1400</span></button>
+                <button type="button" class="sample-btn" data-sample="alpha"><span>Alpha PNG</span><span class="sample-meta">1200×1200</span></button>
+              </div>
+            </div>
+            <div class="side-section">
+              <span class="side-label">Theme</span>
+              <div class="theme-stack" role="group" aria-label="Select theme">
+                <button type="button" class="theme-btn is-active" data-skin="modern">modern</button>
+                <button type="button" class="theme-btn" data-skin="minimal">minimal</button>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="code-panel" data-code-panel>
+          <div class="code-header">
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab-btn" role="tab" data-tab="install" aria-selected="true">Install</button>
+              <button type="button" class="tab-btn" role="tab" data-tab="component" aria-selected="false">canvas-resize.tsx</button>
+              <button type="button" class="tab-btn" role="tab" data-tab="hook" aria-selected="false">use-canvas-resize.ts</button>
+              <button type="button" class="tab-btn" role="tab" data-tab="usage" aria-selected="false">Usage</button>
+            </div>
+            <button type="button" class="copy-btn" data-copy>Copy</button>
+          </div>
+          <pre class="code-body" role="tabpanel" data-panel="install"><code>bunx shadcn@latest add https://ui.goker.dev/r/coss/canvas-resize.json</code></pre>
+          <pre class="code-body" role="tabpanel" data-panel="component" hidden><code></code></pre>
+          <pre class="code-body" role="tabpanel" data-panel="hook" hidden><code></code></pre>
+          <pre class="code-body" role="tabpanel" data-panel="usage" hidden><code>import { CanvasResize } from '@/components/canvas-resize';
+
+export default function UploadPage() {
+  return (
+    &lt;CanvasResize
+      defaultWidth={1200}
+      defaultQuality={82}
+      defaultFormat="image/webp"
+      theme="modern"
+      onResize={(res) =&gt; console.log(res.file, res.savedPercent)}
+    /&gt;
+  );
+}</code></pre>
+        </section>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="frame-band">
+        <div class="frame-inner has-dots footer-series">
+          <p>
+            This is part of my
+            <a href="https://goker.me/the-return-of-the-living-dead" target="_blank" rel="noreferrer">"The Return of the Living Dead"</a>
+            project. Shortly: I return my 10+ year-old projects back to life with vibecoding (Gemini).
+          </p>
+          <p>
+            Enjoy free open-source software and
+            <a href="https://buymeacoffee.com/goker" target="_blank" rel="noreferrer">buy me a coffee</a>.
+          </p>
+        </div>
+      </div>
+      <div class="footer-network-band">
+        <div class="frame-inner footer-network">
+          <div class="footer-brand">
+            <a class="goker-logo-link" href="https://goker.dev" target="_blank" rel="noreferrer" aria-label="goker">
+              <svg class="goker-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 546.34 278.08" role="img" aria-label="goker">
+                <path d="M267,87.29c-2.26-42.46-36.85-75.14-77.25-73C165.13,15.61,144,29.61,131.81,50,117.56,29.17,94.43,16.2,69,17.55,28.62,19.7-2.22,57.25.13,101.41s37,78.23,77.4,76.08a68.83,68.83,0,0,0,41.83-17.27c3.26,12,7.37,23.3,11.56,35.42a5.16,5.16,0,0,1-1.46,5.55c-15.6,13.77-48.9,41.5-59.78,53.09-21.76,22.19-26.52,34.62,8,11.22,24-15.08,51.33-29.7,70.7-47.9,11.18-9.4,10.18-21.07,4.71-33.39-5.91-12.11-9.31-24.05-11.25-39.17,14.24,15.2,34.34,24.19,56.15,23C238.38,165.92,269.3,129.76,267,87.29ZM73.32,152.66c-28,0-50.72-24.89-50.72-55.6s22.71-55.6,50.72-55.6S124,66.36,124,97.06,101.33,152.66,73.32,152.66Zm121.8-7c-27.77,0-50.29-23.86-50.29-53.28S167.35,39.1,195.12,39.1,245.4,63,245.4,92.38,222.89,145.66,195.12,145.66Z" />
+                <path class="logo-wordmark" d="M545.71,38.65c-12.37-33.33-59.26-49.13-81.64-14.43C459.94,7.15,440-2.3,422.73.48c-20.79,3-37,18.35-45.52,35.67-14.28,29.3-9.63,66.47,13.7,90.35h0c-18.81,14.76-38.63,5.66-50.77-12a142.46,142.46,0,0,1-17.48-32.09c-2.76-2.65-7.53-3.82-10.22-4.2C320.57,58.4,340,33,352.83,23.09c9.69-8.62,19-14.67,20.13-17.78C372.28,0,354.66,7.18,345.48,12c-22.71,11.6-43.51,32-54.2,53.59-3.16-13.15-5.15-27.75-11.33-40-1.17-2.29-3.52-4.79-5.65-5.59-4.06-1.52-9.08-1.12-12.13,1.06-3.5,2.49-5.52,7-4,10.91,17.85,47,13.89,94.64,13,111.39a12.07,12.07,0,0,0,11.7,12.47l.42,0A12.28,12.28,0,0,0,296.1,145c1.27-13.63,3.51-31.28,7.57-44.31,18.62,43.3,60.5,78.59,106.2,41.72C425.79,153.1,445.73,158.33,465,158c17.45-1.66,30.19-13.14,24-30.45-13-28.17-23.87-129.4,34.38-98.46C529.32,30.58,550.23,53.6,545.71,38.65Zm-137.55,70.7a55.08,55.08,0,0,1-13.55-28.11,62.66,62.66,0,0,1,3.49-31.45c3.64-9.22,10.48-18,19.28-22.81,10-6.23,25.54-3.56,23.23,9.9-.73,10.64-5.49,22-10,32.35C424.51,83.14,417.52,97.26,408.16,109.35ZM462,134.46c-12.14-.68-24.72-3.34-35-9.58,11.44-14.44,19.65-30.75,26.84-47.37C454.67,96.67,458,116,465,133.9,464,134.12,463,134.31,462,134.46Z" />
+                <circle data-pupil="left" class="pupil" cx="74.3" cy="96.5" r="15.7" />
+                <circle data-pupil="right" class="pupil" cx="195.1" cy="92.4" r="15.7" />
+              </svg>
+            </a>
+            <span class="footer-license">MIT License</span>
+          </div>
+          <nav class="network-nav" aria-label="goker network">
+            <a href="https://goker.me" target="_blank" rel="noreferrer">gokerME</a>
+            <a href="https://goker.dev" target="_blank" rel="noreferrer">gokerDEV</a>
+            <a href="https://goker.art" target="_blank" rel="noreferrer">gokerART</a>
+            <a href="https://goker.in" target="_blank" rel="noreferrer">gokerIN</a>
+            <a href="https://ui.goker.dev" target="_blank" rel="noreferrer">ui.goker.dev</a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./site/site.ts"></script>
+  </body>
+</html>
