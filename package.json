@@ -1,5 +1,5 @@
 {
-  "name": "canvasresize",
+  "name": "@goker/canvasresize",
   "version": "2.0.0",
   "description": "Zero-dependency client-side image resize, crop, rotate, and format conversion powered by Canvas / OffscreenCanvas + <canvas-resize> Web Component and copy-paste React components for coss ui, shadcn/ui, and React Spectrum 2.",
   "type": "module",

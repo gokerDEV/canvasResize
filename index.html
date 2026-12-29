@@ -115,14 +115,14 @@
             <button type="button" class="copy-btn" data-copy>Copy</button>
           </div>
           <pre class="code-body" role="tabpanel" data-panel="install"><code># npm
-bun add canvasresize
+bun add @goker/canvasresize
 
 # JSR
 bunx jsr add @goker/canvasresize
 
 # CDN (Web Component)
-&lt;script type="module" src="https://unpkg.com/canvasresize/dist/element.js"&gt;&lt;/script&gt;</code></pre>
-          <pre class="code-body" role="tabpanel" data-panel="api" hidden><code>import { canvasResize } from 'canvasresize';
+&lt;script type="module" src="https://unpkg.com/@goker/canvasresize/dist/element.js"&gt;&lt;/script&gt;</code></pre>
+          <pre class="code-body" role="tabpanel" data-panel="api" hidden><code>import { canvasResize } from '@goker/canvasresize';
 
 const result = await canvasResize(file, {
   width: 1200,
@@ -135,7 +135,7 @@ const result = await canvasResize(file, {
 
 console.log(result.width, result.height, result.savedPercent);
 // Upload result.file or preview result.dataUrl</code></pre>
-          <pre class="code-body" role="tabpanel" data-panel="element" hidden><code>&lt;script type="module" src="https://unpkg.com/canvasresize/dist/element.js"&gt;&lt;/script&gt;
+          <pre class="code-body" role="tabpanel" data-panel="element" hidden><code>&lt;script type="module" src="https://unpkg.com/@goker/canvasresize/dist/element.js"&gt;&lt;/script&gt;
 
 &lt;canvas-resize width="800" quality="82" format="image/webp" skin="modern"&gt;&lt;/canvas-resize&gt;</code></pre>
         </section>

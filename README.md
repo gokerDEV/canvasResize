@@ -19,7 +19,7 @@ Zero-dependency client-side image resize, crop, rotate, and format conversion po
 
 | Ecosystem | Format | Install / Copy-Paste |
 | :--- | :--- | :--- |
-| **Native JS / HTML** (`index.html`) | ESM API + `<canvas-resize>` Web Component | `bun add canvasresize` or `bunx jsr add @goker/canvasresize` |
+| **Native JS / HTML** (`index.html`) | ESM API + `<canvas-resize>` Web Component | `bun add @goker/canvasresize` or `bunx jsr add @goker/canvasresize` |
 | **coss ui** (`coss.html`) | Base UI + Tailwind CSS (2 files) | `bunx shadcn@latest add https://ui.goker.dev/r/coss/canvas-resize.json` |
 | **shadcn/ui** (`shadcn.html`) | Base UI + Tailwind CSS (2 files) | `bunx shadcn@latest add https://ui.goker.dev/r/shadcn/canvas-resize.json` |
 | **React Spectrum 2** (`spectrum.html`) | `@react-spectrum/s2` (2 files) | Copy `registry/shared/use-canvas-resize.ts` + `registry/spectrum/canvas-resize.tsx` |
@@ -29,7 +29,7 @@ Zero-dependency client-side image resize, crop, rotate, and format conversion po
 ## Quick Start
 
 ```ts
-import { canvasResize } from 'canvasresize';
+import { canvasResize } from '@goker/canvasresize';
 
 const result = await canvasResize(file, {
   width: 1200,
@@ -47,7 +47,7 @@ console.log(result.width, result.height, result.savedPercent);
 ### Native `<canvas-resize>` Web Component
 
 ```html
-<script type="module" src="https://unpkg.com/canvasresize/dist/element.js"></script>
+<script type="module" src="https://unpkg.com/@goker/canvasresize/dist/element.js"></script>
 
 <canvas-resize width="800" quality="82" format="image/webp" skin="modern"></canvas-resize>
 ```
