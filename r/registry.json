@@ -7,21 +7,21 @@
       "name": "canvas-resize-coss",
       "type": "registry:component",
       "title": "canvasResize (coss ui)",
-      "description": "Zero-dependency client-side image resize, crop, rotate, and format converter for coss ui (Base UI + Tailwind CSS) with modern and minimal themes.",
+      "description": "Interactive client-side image cropper (pan, zoom, 8 handles, rotate, straighten, flip) and WebP/JPEG/PNG/AVIF converter for coss ui (Base UI + Tailwind CSS).",
       "path": "r/coss/canvas-resize.json"
     },
     {
       "name": "canvas-resize-shadcn",
       "type": "registry:component",
       "title": "canvasResize (shadcn/ui)",
-      "description": "Zero-dependency client-side image resize, crop, rotate, and format converter for shadcn/ui (Base UI + Tailwind CSS) with modern and minimal themes.",
+      "description": "Interactive client-side image cropper (pan, zoom, 8 handles, rotate, straighten, flip) and WebP/JPEG/PNG/AVIF converter for shadcn/ui (Base UI + Tailwind CSS).",
       "path": "r/shadcn/canvas-resize.json"
     },
     {
       "name": "canvas-resize-spectrum",
       "type": "registry:component",
       "title": "canvasResize (React Spectrum 2)",
-      "description": "Zero-dependency client-side image resize, crop, rotate, and format converter for Adobe React Spectrum 2 (@react-spectrum/s2) with Button variant=\"premium\".",
+      "description": "Interactive client-side image cropper (pan, zoom, rotate, straighten, flip) and WebP/JPEG/PNG/AVIF converter for Adobe React Spectrum 2 (@react-spectrum/s2).",
       "path": "r/spectrum/canvas-resize.json"
     }
   ]

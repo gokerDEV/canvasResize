@@ -154,28 +154,28 @@ console.log(result.width, result.height, result.savedPercent);
             <tbody id="size-rows">
               <tr>
                 <td><code>dist/canvasresize.js</code> (Core ESM)</td>
-                <td>6.70 KB</td>
-                <td>2.80 KB</td>
-                <td>2.47 KB</td>
+                <td>10.85 KB</td>
+                <td>4.24 KB</td>
+                <td>3.77 KB</td>
               </tr>
               <tr>
                 <td><code>dist/canvasresize.iife.js</code> (Script tag)</td>
-                <td>7.27 KB</td>
-                <td>3.08 KB</td>
-                <td>2.73 KB</td>
+                <td>11.44 KB</td>
+                <td>4.54 KB</td>
+                <td>4.03 KB</td>
               </tr>
               <tr>
-                <td><code>dist/element.js</code> (&lt;canvas-resize&gt; Web Component)</td>
-                <td>16.37 KB</td>
-                <td>5.70 KB</td>
-                <td>4.92 KB</td>
+                <td><code>dist/element.js</code> (&lt;canvas-resize&gt; Interactive Cropper + Resizer)</td>
+                <td>36.79 KB</td>
+                <td>11.17 KB</td>
+                <td>9.84 KB</td>
               </tr>
             </tbody>
           </table>
           <p class="meta-note">
             2012 <code>canvasResize.js</code> + <code>exif.js</code> + <code>binaryajax.js</code> totaled 46.5 KB raw
-            (plus 94.8 KB jQuery 1.7.2). v2.0 handles EXIF orientation natively in modern browsers with zero runtime
-            dependencies.
+            (plus 94.8 KB jQuery 1.7.2) with no crop UI. v2.1 packs a full 60fps interactive pan/zoom/8-handle cropper,
+            circle mask, rotate/straighten/flip, and progressive downscaling in 9.84 KB brotli with zero dependencies.
           </p>
         </section>
       </main>

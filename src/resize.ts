@@ -1,4 +1,10 @@
-import type { CanvasResizeOptions, CanvasResizeResult, CanvasResizeSource } from './types.js';
+import { getRotatedBoundingBox } from './crop.js';
+import type {
+  CanvasCropArea,
+  CanvasResizeOptions,
+  CanvasResizeResult,
+  CanvasResizeSource,
+} from './types.js';
 import {
   blobToDataUrl,
   computeTargetDimensions,
@@ -25,7 +31,9 @@ async function decodeImage(source: CanvasResizeSource): Promise<DecodedImage> {
       throw new Error(`Failed to fetch image (${response.status}): ${source}`);
     }
     const blob = await response.blob();
-    const urlName = source.startsWith('data:') ? 'image' : source.split('/').pop()?.split('?')[0] ?? 'image';
+    const urlName = source.startsWith('data:')
+      ? 'image'
+      : (source.split('/').pop()?.split('?')[0] ?? 'image');
     return decodeBlob(blob, urlName);
   }
 
@@ -46,7 +54,6 @@ async function decodeImage(source: CanvasResizeSource): Promise<DecodedImage> {
     };
   }
 
-  // HTMLImageElement
   const img = source as HTMLImageElement;
   if (!img.complete) {
     await new Promise<void>((resolve, reject) => {
@@ -124,6 +131,36 @@ function createCanvas(width: number, height: number): OffscreenCanvas | HTMLCanv
   throw new Error('Canvas rendering requires OffscreenCanvas or document.createElement("canvas").');
 }
 
+function stepDownCanvas(
+  source: CanvasImageSource,
+  srcW: number,
+  srcH: number,
+  targetW: number,
+  targetH: number,
+  smoothingQuality: ImageSmoothingQuality
+): CanvasImageSource {
+  let cur: CanvasImageSource = source;
+  let curW = srcW;
+  let curH = srcH;
+  while (curW * 0.5 > targetW && curH * 0.5 > targetH) {
+    const nextW = Math.max(targetW, Math.round(curW * 0.5));
+    const nextH = Math.max(targetH, Math.round(curH * 0.5));
+    const stepCanvas = createCanvas(nextW, nextH);
+    const stepCtx = stepCanvas.getContext('2d') as
+      | CanvasRenderingContext2D
+      | OffscreenCanvasRenderingContext2D
+      | null;
+    if (!stepCtx) break;
+    stepCtx.imageSmoothingEnabled = true;
+    stepCtx.imageSmoothingQuality = smoothingQuality;
+    stepCtx.drawImage(cur, 0, 0, nextW, nextH);
+    cur = stepCanvas;
+    curW = nextW;
+    curH = nextH;
+  }
+  return cur;
+}
+
 async function encodeCanvas(
   canvas: OffscreenCanvas | HTMLCanvasElement,
   mimeType: string,
@@ -148,7 +185,6 @@ async function encodeCanvas(
     if (blob.type === mimeType || mimeType === 'image/png') {
       return blob;
     }
-    // Browser silently fell back (e.g. unsupported AVIF/WebP) — return JPEG cleanly
     return await tryEncode('image/jpeg');
   } catch {
     return tryEncode('image/jpeg');
@@ -156,8 +192,9 @@ async function encodeCanvas(
 }
 
 /**
- * Resizes, crops, rotates, flips, and re-encodes an image completely on the
- * client using native `createImageBitmap`, `OffscreenCanvas`, and Canvas 2D.
+ * Resizes, interactively crops, rotates, straightens, flips, masks, and
+ * re-encodes an image completely on the client using native
+ * `createImageBitmap`, `OffscreenCanvas`, and Canvas 2D.
  *
  * Automatically respects EXIF orientation in modern browsers without requiring
  * external EXIF libraries or Flash/jQuery plugins.
@@ -167,8 +204,9 @@ async function encodeCanvas(
  * import { canvasResize } from "@goker/canvasresize";
  *
  * const result = await canvasResize(file, {
- *   width: 1200,
- *   quality: 0.82,
+ *   cropArea: { x: 120, y: 80, width: 640, height: 640 },
+ *   width: 512,
+ *   quality: 0.85,
  *   format: "image/webp",
  * });
  * console.log(result.width, result.height, result.savedPercent);
@@ -186,72 +224,175 @@ export async function canvasResize(
     }
 
     const rotation = normalizeRotation(options.rotate);
+    const straighten = Number.isFinite(options.straighten) ? Number(options.straighten) : 0;
+    const totalAngle = rotation + straighten;
     const quality = normalizeQuality(options.quality);
     const targetFormat = resolveOutputFormat(options.format, decoded.sourceType);
-    const dims = computeTargetDimensions(decoded.width, decoded.height, options);
     const smoothingQuality: ImageSmoothingQuality = options.smoothingQuality ?? 'high';
-    const rotated = rotation === 90 || rotation === 270;
-    const orientedDrawW = rotated ? dims.drawHeight : dims.drawWidth;
-    const orientedDrawH = rotated ? dims.drawWidth : dims.drawHeight;
+    const bg = options.background ?? (targetFormat === 'image/jpeg' ? '#ffffff' : undefined);
+    const useCropPipeline =
+      Boolean(options.cropArea) || straighten !== 0 || options.cropShape === 'circle';
 
-    // Progressive 0.5x step-down resampling prevents aliasing/moire on >2x downscales (#2, #18)
-    let sourceDrawable: CanvasImageSource = decoded.drawable;
-    let curW = decoded.width;
-    let curH = decoded.height;
-    if (options.stepDown !== false && curW > orientedDrawW * 2 && curH > orientedDrawH * 2) {
-      while (curW * 0.5 > orientedDrawW && curH * 0.5 > orientedDrawH) {
-        const nextW = Math.max(orientedDrawW, Math.round(curW * 0.5));
-        const nextH = Math.max(orientedDrawH, Math.round(curH * 0.5));
-        const stepCanvas = createCanvas(nextW, nextH);
-        const stepCtx = stepCanvas.getContext('2d') as
+    let canvas: OffscreenCanvas | HTMLCanvasElement;
+    let outW: number;
+    let outH: number;
+    let appliedCrop: CanvasCropArea | undefined;
+
+    if (useCropPipeline) {
+      // 1. Render oriented/straightened/flipped source into its axis-aligned bounding box
+      const bbox = getRotatedBoundingBox(decoded.width, decoded.height, totalAngle);
+      let orientedSource: CanvasImageSource = decoded.drawable;
+
+      if (totalAngle !== 0 || options.flipX || options.flipY) {
+        const orientedCanvas = createCanvas(bbox.width, bbox.height);
+        const oCtx = orientedCanvas.getContext('2d') as
           | CanvasRenderingContext2D
           | OffscreenCanvasRenderingContext2D
           | null;
-        if (!stepCtx) break;
-        stepCtx.imageSmoothingEnabled = true;
-        stepCtx.imageSmoothingQuality = smoothingQuality;
-        stepCtx.drawImage(sourceDrawable, 0, 0, nextW, nextH);
-        sourceDrawable = stepCanvas;
-        curW = nextW;
-        curH = nextH;
+        if (!oCtx) throw new Error('Could not acquire 2D rendering context.');
+        oCtx.imageSmoothingEnabled = true;
+        oCtx.imageSmoothingQuality = smoothingQuality;
+        oCtx.save();
+        oCtx.translate(bbox.width / 2, bbox.height / 2);
+        if (totalAngle !== 0) oCtx.rotate((totalAngle * Math.PI) / 180);
+        if (options.flipX || options.flipY) {
+          oCtx.scale(options.flipX ? -1 : 1, options.flipY ? -1 : 1);
+        }
+        oCtx.drawImage(
+          decoded.drawable,
+          -decoded.width / 2,
+          -decoded.height / 2,
+          decoded.width,
+          decoded.height
+        );
+        oCtx.restore();
+        orientedSource = orientedCanvas;
       }
-    }
 
-    const canvas = createCanvas(dims.canvasWidth, dims.canvasHeight);
-    const ctx = canvas.getContext('2d') as
-      | CanvasRenderingContext2D
-      | OffscreenCanvasRenderingContext2D
-      | null;
-    if (!ctx) {
-      throw new Error('Could not acquire 2D rendering context.');
-    }
+      // 2. Clamp crop rectangle within the oriented bounding box
+      const rawCrop = options.cropArea ?? { x: 0, y: 0, width: bbox.width, height: bbox.height };
+      const sx = Math.max(0, Math.min(bbox.width - 1, Math.round(rawCrop.x)));
+      const sy = Math.max(0, Math.min(bbox.height - 1, Math.round(rawCrop.y)));
+      const sw = Math.max(1, Math.min(bbox.width - sx, Math.round(rawCrop.width)));
+      const sh = Math.max(1, Math.min(bbox.height - sy, Math.round(rawCrop.height)));
+      appliedCrop = { x: sx, y: sy, width: sw, height: sh };
 
-    const bg = options.background ?? (targetFormat === 'image/jpeg' ? '#ffffff' : undefined);
-    if (bg) {
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, dims.canvasWidth, dims.canvasHeight);
-    }
+      // 3. Slice crop into a dedicated source canvas so progressive step-down stays crisp
+      const cropCanvas = createCanvas(sw, sh);
+      const cropCtx = cropCanvas.getContext('2d') as
+        | CanvasRenderingContext2D
+        | OffscreenCanvasRenderingContext2D
+        | null;
+      if (!cropCtx) throw new Error('Could not acquire 2D rendering context.');
+      cropCtx.imageSmoothingEnabled = true;
+      cropCtx.imageSmoothingQuality = smoothingQuality;
+      cropCtx.drawImage(orientedSource, sx, sy, sw, sh, 0, 0, sw, sh);
 
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = smoothingQuality;
+      // 4. Compute final output dimensions from the cropped region
+      const dims = computeTargetDimensions(sw, sh, {
+        width: options.width,
+        height: options.height,
+        fit: options.crop ? 'cover' : (options.fit ?? 'inside'),
+        allowUpscale: options.allowUpscale,
+        rotate: 0,
+      });
+      outW = dims.canvasWidth;
+      outH = dims.canvasHeight;
 
-    ctx.save();
-    ctx.translate(dims.canvasWidth / 2, dims.canvasHeight / 2);
-    if (rotation !== 0) {
-      ctx.rotate((rotation * Math.PI) / 180);
-    }
-    if (options.flipX || options.flipY) {
-      ctx.scale(options.flipX ? -1 : 1, options.flipY ? -1 : 1);
-    }
+      let drawSource: CanvasImageSource = cropCanvas;
+      if (options.stepDown !== false && sw > dims.drawWidth * 2 && sh > dims.drawHeight * 2) {
+        drawSource = stepDownCanvas(
+          cropCanvas,
+          sw,
+          sh,
+          dims.drawWidth,
+          dims.drawHeight,
+          smoothingQuality
+        );
+      }
 
-    ctx.drawImage(
-      sourceDrawable,
-      -orientedDrawW / 2,
-      -orientedDrawH / 2,
-      orientedDrawW,
-      orientedDrawH
-    );
-    ctx.restore();
+      canvas = createCanvas(outW, outH);
+      const ctx = canvas.getContext('2d') as
+        | CanvasRenderingContext2D
+        | OffscreenCanvasRenderingContext2D
+        | null;
+      if (!ctx) throw new Error('Could not acquire 2D rendering context.');
+
+      if (bg) {
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, outW, outH);
+      }
+
+      ctx.save();
+      if (options.cropShape === 'circle') {
+        const radius = Math.min(outW, outH) / 2;
+        ctx.beginPath();
+        ctx.arc(outW / 2, outH / 2, radius, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = smoothingQuality;
+      ctx.drawImage(drawSource, dims.offsetX, dims.offsetY, dims.drawWidth, dims.drawHeight);
+      ctx.restore();
+    } else {
+      // Fast legacy path (0/90/180/270 without explicit cropArea or circle mask)
+      const dims = computeTargetDimensions(decoded.width, decoded.height, options);
+      outW = dims.canvasWidth;
+      outH = dims.canvasHeight;
+      const rotated = rotation === 90 || rotation === 270;
+      const orientedDrawW = rotated ? dims.drawHeight : dims.drawWidth;
+      const orientedDrawH = rotated ? dims.drawWidth : dims.drawHeight;
+
+      let sourceDrawable: CanvasImageSource = decoded.drawable;
+      if (
+        options.stepDown !== false &&
+        decoded.width > orientedDrawW * 2 &&
+        decoded.height > orientedDrawH * 2
+      ) {
+        sourceDrawable = stepDownCanvas(
+          decoded.drawable,
+          decoded.width,
+          decoded.height,
+          orientedDrawW,
+          orientedDrawH,
+          smoothingQuality
+        );
+      }
+
+      canvas = createCanvas(outW, outH);
+      const ctx = canvas.getContext('2d') as
+        | CanvasRenderingContext2D
+        | OffscreenCanvasRenderingContext2D
+        | null;
+      if (!ctx) throw new Error('Could not acquire 2D rendering context.');
+
+      if (bg) {
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, outW, outH);
+      }
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = smoothingQuality;
+
+      ctx.save();
+      ctx.translate(outW / 2, outH / 2);
+      if (rotation !== 0) {
+        ctx.rotate((rotation * Math.PI) / 180);
+      }
+      if (options.flipX || options.flipY) {
+        ctx.scale(options.flipX ? -1 : 1, options.flipY ? -1 : 1);
+      }
+
+      ctx.drawImage(
+        sourceDrawable,
+        -orientedDrawW / 2,
+        -orientedDrawH / 2,
+        orientedDrawW,
+        orientedDrawH
+      );
+      ctx.restore();
+    }
 
     const blob = await encodeCanvas(canvas, targetFormat, quality);
     const actualFormat = blob.type || targetFormat;
@@ -270,8 +411,8 @@ export async function canvasResize(
       blob,
       file,
       dataUrl,
-      width: dims.canvasWidth,
-      height: dims.canvasHeight,
+      width: outW,
+      height: outH,
       originalWidth: decoded.width,
       originalHeight: decoded.height,
       size: blob.size,
@@ -279,6 +420,7 @@ export async function canvasResize(
       savedBytes,
       savedPercent,
       format: actualFormat,
+      ...(appliedCrop ? { cropArea: appliedCrop } : {}),
     };
   } finally {
     decoded.cleanup();

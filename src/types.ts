@@ -19,9 +19,38 @@ export type CanvasResizeFormat =
   | 'image/avif';
 
 /**
- * Clockwise rotation angle in degrees.
+ * Clockwise 90-degree rotation angle in degrees.
  */
 export type CanvasResizeRotation = 0 | 90 | 180 | 270;
+
+/**
+ * Crop mask shape for interactive selection and exported output.
+ */
+export type CanvasCropShape = 'rect' | 'circle';
+
+/**
+ * Interactive crop handle identifier for corner and edge dragging.
+ */
+export type CanvasCropHandle = 'nw' | 'ne' | 'sw' | 'se' | 'n' | 's' | 'e' | 'w';
+
+/**
+ * Built-in aspect ratio preset string (or custom `'W:H'` ratio).
+ */
+export type CanvasAspectPreset = 'free' | '1:1' | '16:9' | '4:3' | '3:4' | (string & {});
+
+/**
+ * Pixel crop rectangle in the oriented source image coordinate space.
+ */
+export interface CanvasCropArea {
+  /** Left origin in pixels (`>= 0`). */
+  x: number;
+  /** Top origin in pixels (`>= 0`). */
+  y: number;
+  /** Selected region width in pixels (`>= 1`). */
+  width: number;
+  /** Selected region height in pixels (`>= 1`). */
+  height: number;
+}
 
 /**
  * Accepted input image sources for {@link canvasResize}.
@@ -45,10 +74,16 @@ export interface CanvasResizeOptions {
   fit?: CanvasResizeFit;
   /** Shorthand for `fit: 'cover'` (center-crop), preserved from the 2012 API. */
   crop?: boolean;
+  /** Explicit pixel crop region in the oriented source image (WYSIWYG interactive crop). */
+  cropArea?: CanvasCropArea;
+  /** Crop mask shape (`'rect'` or `'circle'`). Circular mask clips corners transparently on PNG/WebP/AVIF. */
+  cropShape?: CanvasCropShape;
   /** Allow scaling images up beyond their intrinsic size when `fit` is `'inside'`. Defaults to `false`. */
   allowUpscale?: boolean;
-  /** Clockwise rotation in degrees (`0`, `90`, `180`, or `270`). Defaults to `0`. */
+  /** Clockwise 90-degree rotation step (`0`, `90`, `180`, or `270`). Defaults to `0`. */
   rotate?: number;
+  /** Fine straighten angle in degrees (typically `-45` to `+45`), applied in addition to `rotate`. Defaults to `0`. */
+  straighten?: number;
   /** Mirror the image horizontally. Defaults to `false`. */
   flipX?: boolean;
   /** Mirror the image vertically. Defaults to `false`. */
@@ -113,4 +148,6 @@ export interface CanvasResizeResult {
   readonly savedPercent: number;
   /** Actual MIME type of the encoded output image. */
   readonly format: string;
+  /** Applied pixel crop rectangle in the oriented source image, if cropped. */
+  readonly cropArea?: CanvasCropArea;
 }
